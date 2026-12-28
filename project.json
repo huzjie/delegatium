@@ -22,7 +22,7 @@
   ],
   "hotspot": "2026 年 Agent 的身份模型从「一个 API key」变成了一条委托链：人把权限授给规划 Agent，规划 Agent 再授给执行 Agent，执行 Agent 还可能再调别的服务。链越长越容易出事，而且出的是语义上的事而不是密码学的事——混淆代理、子凭证放大父凭证权限、父凭证过期子凭证还活着、敏感能力的人工批准被悄悄摘掉",
   "positioning": "这不是又一个「JWT 库」。核心论点是：委派链的「只能收紧不能放大」必须被编译成三条可逐段检查的单调约束（能力 ⊆ 父、深度 ≤ 父−1、预算逐条 ≤ 父、有效期 ⊆ 父），而不是靠调用方自觉。配套四条：一是四值结论，ASK（等人工点头）与 ERROR（策略写坏了）都不能并进 DENY；二是策略是 JSON 数据、发现是事实，换策略不动检测代码，且规则加载期就拦拼错的条件键，避免「规则永远不命中」；三是匹配前先做段级通配（* 不跨段、** 跨段），不能拿 fnmatch 把安全方向放宽；四是哈希链账本 + 内容寻址对象库，读出即校验，让「当时判了什么」可复算。",
-  "stack": "纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→caps→chain+policy→authorize+audit→runtime→report+web→cli，evals 旁路）/ 123 条单测 / 24 个可跑示例 / 25 条语料（3 文件）/ 7 份策略预设 / 5 份 JSON Schema / 25 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 个 GitHub Actions / 10 道门禁 / 49 个 py 模块、全仓 184 个文件",
+  "stack": "纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→caps→chain+policy→authorize+audit→runtime→report+web→cli，evals 旁路）/ 123 条单测 / 24 个可跑示例 / 25 条语料（3 文件）/ 7 份策略预设 / 5 份 JSON Schema / 25 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 个 GitHub Actions / 10 道门禁 / 49 个 py 模块、全仓 185 个文件",
   "capabilities": [
     "⚖️ **四值裁决**：`allow / ask / deny / error`，合并律 `ERROR > DENY > ASK > ALLOW`；ASK 是「等一次人工点头」不是拒绝，ERROR 是「策略写坏了」不伪装成 DENY；`is_fail_closed(ask)` 为真（无人工批准时按阻断处理）",
     "📐 **衰减四条单调约束**：能力 子 ⊆ 父（`caps.covers`）、深度 子 `max_depth` ≤ 父 `depth_left − 1`、预算逐条取 min、有效期窗口 ⊆ 父窗口；签发期与验证期都查",
