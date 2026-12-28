@@ -1,0 +1,13 @@
+[Unit]
+Description=delegatium read-only dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/delegatium
+ExecStart=/usr/bin/python3 -m delegatium serve --host 127.0.0.1 --port 8080
+Restart=on-failure
+User=nobody
+
+[Install]
+WantedBy=multi-user.target

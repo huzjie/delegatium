@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "request",
+  "type": "object",
+  "required": ["actor", "kind"],
+  "properties": {
+    "actor": {"type": "string", "minLength": 1},
+    "kind": {"type": "string"},
+    "target": {"type": "string"},
+    "args": {"type": "object"},
+    "chain_id": {"type": "string"},
+    "session": {"type": "string"},
+    "ts": {"type": "string"},
+    "budget_cost": {"type": "object",
+                    "additionalProperties": {"type": "string"}},
+    "tags": {"type": "array", "items": {"type": "string"}}
+  }
+}

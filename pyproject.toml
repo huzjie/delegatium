@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "delegatium"
+version = "1.0.0"
+description = "Agent identity delegation-chain compiler: signed capability grants, attenuation, four-value verdicts, hash-chain ledger"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "delegatium contributors" }]
+keywords = [
+  "agent-identity",
+  "delegation",
+  "capability",
+  "oauth",
+  "confused-deputy",
+  "zero-dependency",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Security",
+]
+
+[project.scripts]
+delegatium = "delegatium.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/huzjie/delegatium"
+Issues = "https://github.com/huzjie/delegatium/issues"
+
+[tool.setuptools.packages.find]
+include = ["delegatium*"]
+
+[tool.setuptools.package-data]
+delegatium = ["*.json", "*.md"]

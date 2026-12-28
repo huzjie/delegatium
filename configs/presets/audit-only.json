@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "name": "audit-only",
+  "description": "观察模式（灰度第一步）：所有发现一律 allow，只观察不拦截；用于先跑几天看信号分布",
+  "rules": [
+    {"id": "A-ALL", "when": {"any": true}, "verdict": "allow", "priority": 1,
+     "reason": "audit-only：只记录不拦截"}
+  ]
+}

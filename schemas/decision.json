@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "decision",
+  "type": "object",
+  "required": ["verdict", "findings"],
+  "properties": {
+    "verdict": {"type": "string", "enum": ["allow", "ask", "deny", "error"]},
+    "reasons": {"type": "array", "items": {"type": "string"}},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "kind", "verdict"],
+        "properties": {
+          "rule_id": {"type": "string"},
+          "kind": {"type": "string"},
+          "detail": {"type": "string"},
+          "verdict": {"type": "string"},
+          "weight": {"type": "number"},
+          "capability": {"type": "string"}
+        }
+      }
+    },
+    "chain_digest": {"type": "string"},
+    "rule_ids": {"type": "array", "items": {"type": "string"}},
+    "approval_required": {"type": "array", "items": {"type": "string"}},
+    "digest": {"type": "string"}
+  }
+}

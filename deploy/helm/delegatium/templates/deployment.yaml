@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "delegatium.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: delegatium
+  template:
+    metadata:
+      labels:
+        app: delegatium
+    spec:
+      containers:
+        - name: delegatium
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          args: ["serve", "--host", "0.0.0.0", "--port", "{{ .Values.service.port }}"]
+          ports:
+            - containerPort: {{ .Values.service.port }}

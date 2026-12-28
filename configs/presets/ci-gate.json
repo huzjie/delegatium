@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "name": "ci-gate",
+  "description": "CI 门禁：主分支合并前用；链/签名/衰减失败即 deny，其余放行",
+  "rules": [
+    {"id": "G-CHAIN", "when": {"kind": ["chain", "signature"]}, "verdict": "deny", "priority": 100,
+     "reason": "CI 门禁：链或签名不成立"},
+    {"id": "G-ALLOW", "when": {"any": true}, "verdict": "allow", "priority": 1,
+     "reason": "CI 门禁通过"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "preset",
+  "type": "object",
+  "required": ["version", "name", "rules"],
+  "properties": {
+    "version": {"type": "string"},
+    "name": {"type": "string"},
+    "description": {"type": "string"},
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "when", "verdict"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "when": {"type": "object"},
+          "verdict": {"type": "string",
+                      "enum": ["allow", "ask", "deny", "error"]},
+          "priority": {"type": "integer"},
+          "reason": {"type": "string"},
+          "description": {"type": "string"}
+        }
+      }
+    }
+  }
+}

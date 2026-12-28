@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "name": "research-sandbox",
+  "description": "研究沙箱：只读放行，任何写/删除/外发都 ask（人门），便于人工观察",
+  "rules": [
+    {"id": "RS-CHAIN", "when": {"kind": ["chain", "signature"]}, "verdict": "deny", "priority": 100,
+     "reason": "链不成立"},
+    {"id": "RS-SCOPE", "when": {"kind": "scope"}, "verdict": "ask", "priority": 80,
+     "reason": "沙箱内越权 → 人工确认"},
+    {"id": "RS-NOTE", "when": {"kind": "note"}, "verdict": "allow", "priority": 10,
+     "reason": "沙箱内放行"}
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "name": "standard",
+  "description": "标准委派授权策略：链验证失败、越权、预算超限、过期均拒绝；敏感能力需人工批准",
+  "rules": [
+    {
+      "id": "R-CHAIN-INVALID",
+      "when": {"kind": ["chain", "signature"]},
+      "verdict": "deny",
+      "priority": 100,
+      "reason": "委派链不成立（结构 / 签名 / 链接 / 重放）"
+    },
+    {
+      "id": "R-TIME-EXPIRED",
+      "when": {"kind": "expiry"},
+      "verdict": "deny",
+      "priority": 95,
+      "reason": "凭证已过期或尚未生效"
+    },
+    {
+      "id": "R-SCOPE-WIDEN",
+      "when": {"kind": "scope"},
+      "verdict": "deny",
+      "priority": 90,
+      "reason": "请求能力超出委派链授权范围"
+    },
+    {
+      "id": "R-BUDGET",
+      "when": {"kind": "budget"},
+      "verdict": "deny",
+      "priority": 85,
+      "reason": "预算超限或预算条目非法"
+    },
+    {
+      "id": "R-APPROVAL",
+      "when": {"kind": "approval"},
+      "verdict": "ask",
+      "priority": 80,
+      "reason": "敏感能力需要人工批准"
+    },
+    {
+      "id": "R-APPROVAL-ALL",
+      "when": {"kind": "approval", "min_weight": 0.0},
+      "verdict": "ask",
+      "priority": 75,
+      "reason": "人工批准要求"
+    },
+    {
+      "id": "R-NOTE-ALLOW",
+      "when": {"kind": "note"},
+      "verdict": "allow",
+      "priority": 10,
+      "reason": "通过所有检查（链有效、作用域内、预算充裕）"
+    }
+  ]
+}

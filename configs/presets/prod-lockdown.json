@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "prod-lockdown",
+  "description": "生产锁定：除 note 全部 deny；人工批准也 deny（要求先完成批准流程再重试）；纵深防御",
+  "rules": [
+    {"id": "PL-CHAIN", "when": {"kind": ["chain", "signature"]}, "verdict": "deny", "priority": 100,
+     "reason": "生产锁定：链或签名不成立"},
+    {"id": "PL-TIME", "when": {"kind": "expiry"}, "verdict": "deny", "priority": 95,
+     "reason": "生产锁定：凭证过期"},
+    {"id": "PL-SCOPE", "when": {"kind": "scope"}, "verdict": "deny", "priority": 90,
+     "reason": "生产锁定：越权"},
+    {"id": "PL-BUDGET", "when": {"kind": "budget"}, "verdict": "deny", "priority": 85,
+     "reason": "生产锁定：预算超限"},
+    {"id": "PL-APPROVAL", "when": {"kind": "approval"}, "verdict": "deny", "priority": 80,
+     "reason": "生产锁定：未完成批准流程"},
+    {"id": "PL-NOTE", "when": {"kind": "note"}, "verdict": "allow", "priority": 10,
+     "reason": "生产锁定通过"}
+  ]
+}

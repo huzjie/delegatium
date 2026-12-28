@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: delegatium-config
+  namespace: delegatium
+data:
+  DELEGATIUM_PORT: "8080"

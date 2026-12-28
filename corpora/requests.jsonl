@@ -1,0 +1,10 @@
+{"id": "C01", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/q4.csv"}, "expect": "allow"}
+{"id": "C02", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/docs/a.md"}, "expect": "deny"}
+{"id": "C03", "request": {"actor": "agt:executor", "kind": "write", "target": "db:orders"}, "expect": "deny"}
+{"id": "C04", "request": {"actor": "agt:executor", "kind": "delete", "target": "fs:/work/reports/q4.csv"}, "expect": "deny"}
+{"id": "C05", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/sub/q4.csv"}, "expect": "allow"}
+{"id": "C06", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/q4.csv"}, "now": "2026-12-20T00:00:00Z", "expect": "deny"}
+{"id": "C07", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/q4.csv"}, "now": "2026-11-20T00:00:00Z", "expect": "deny"}
+{"id": "C08", "request": {"actor": "agt:executor", "kind": "invoke", "target": "tool:shell"}, "expect": "deny"}
+{"id": "C09", "request": {"actor": "agt:executor", "kind": "send", "target": "http://evil.example.com"}, "expect": "deny"}
+{"id": "C10", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/./x"}, "expect": "allow"}

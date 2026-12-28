@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "strict",
+  "description": "严格策略：任何非 note 发现都拒绝；人工批准一律拒绝到人工复核；适合生产默认",
+  "rules": [
+    {"id": "S-CHAIN", "when": {"kind": ["chain", "signature"]}, "verdict": "deny", "priority": 100,
+     "reason": "链不成立"},
+    {"id": "S-TIME", "when": {"kind": "expiry"}, "verdict": "deny", "priority": 95,
+     "reason": "凭证过期/未生效"},
+    {"id": "S-SCOPE", "when": {"kind": "scope"}, "verdict": "deny", "priority": 90,
+     "reason": "越权"},
+    {"id": "S-BUDGET", "when": {"kind": "budget"}, "verdict": "deny", "priority": 85,
+     "reason": "预算超限"},
+    {"id": "S-APPROVAL", "when": {"kind": "approval"}, "verdict": "ask", "priority": 80,
+     "reason": "需人工批准"},
+    {"id": "S-NOTE", "when": {"kind": "note"}, "verdict": "allow", "priority": 10,
+     "reason": "通过全部检查"}
+  ]
+}

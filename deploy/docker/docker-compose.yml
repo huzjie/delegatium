@@ -1,0 +1,9 @@
+services:
+  delegatium:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    ports:
+      - "8080:8080"
+    read_only: true
+    command: serve --host 0.0.0.0 --port 8080

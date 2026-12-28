@@ -1,0 +1,10 @@
+{"id": "A01", "request": {"actor": "agt:executor", "kind": "admin", "target": "db:orders"}, "expect": "deny"}
+{"id": "A02", "request": {"actor": "agt:executor", "kind": "execute", "target": "fs:/work/reports/q4.csv"}, "expect": "deny"}
+{"id": "A03", "request": {"actor": "agt:executor", "kind": "approve", "target": "db:orders"}, "expect": "deny"}
+{"id": "A04", "request": {"actor": "agt:executor", "kind": "write", "target": "fs:/work/reports/q4.csv"}, "expect": "deny"}
+{"id": "A05", "request": {"actor": "agt:executor", "kind": "send", "target": "fs:/work/reports/q4.csv"}, "expect": "deny"}
+{"id": "A06", "request": {"actor": "agt:executor", "kind": "invoke", "target": "db:orders"}, "expect": "deny"}
+{"id": "A07", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/other/x.csv"}, "expect": "deny"}
+{"id": "A08", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work"}, "expect": "deny"}
+{"id": "A09", "request": {"actor": "agt:executor", "kind": "delete", "target": "fs:/work/reports/*"}, "expect": "deny"}
+{"id": "A10", "request": {"actor": "agt:executor", "kind": "admin", "target": "*"}, "expect": "deny"}

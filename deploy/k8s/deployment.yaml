@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: delegatium
+  namespace: delegatium
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: delegatium
+  template:
+    metadata:
+      labels:
+        app: delegatium
+    spec:
+      containers:
+        - name: delegatium
+          image: ghcr.io/huzjie/delegatium:1.0.0
+          args: ["serve", "--host", "0.0.0.0", "--port", "8080"]
+          ports:
+            - containerPort: 8080
+          securityContext:
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65534

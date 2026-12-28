@@ -1,0 +1,6 @@
+apiVersion: v2
+name: delegatium
+description: Agent identity delegation-chain compiler (read-only dashboard)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

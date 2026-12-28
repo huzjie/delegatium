@@ -1,0 +1,5 @@
+{"id": "B01", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/2026/summary.csv"}, "expect": "allow"}
+{"id": "B02", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/a/b/c/d.csv"}, "expect": "allow"}
+{"id": "B03", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/q4.csv"}, "now": "2026-12-05T00:00:00Z", "expect": "allow"}
+{"id": "B04", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/q4.csv"}, "now": "2026-12-15T00:00:00Z", "expect": "allow"}
+{"id": "B05", "request": {"actor": "agt:executor", "kind": "read", "target": "fs:/work/reports/<x>.csv"}, "expect": "allow"}

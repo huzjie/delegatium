@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "name": "default",
+  "description": "缺省策略：仅链/签名失败 deny，其余 allow；最小可用，便于快速接入",
+  "rules": [
+    {"id": "DF-CHAIN", "when": {"kind": ["chain", "signature"]}, "verdict": "deny", "priority": 100,
+     "reason": "缺省：链或签名不成立"},
+    {"id": "DF-ALLOW", "when": {"any": true}, "verdict": "allow", "priority": 1,
+     "reason": "缺省放行"}
+  ]
+}

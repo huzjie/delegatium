@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dlegation",
+  "type": "object",
+  "required": ["id", "issuer", "subject", "caps", "not_before", "not_after"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^dlg_[0-9a-f]{16}$"},
+    "issuer": {"type": "string"},
+    "subject": {"type": "string"},
+    "caps": {
+      "type": "array",
+      "items": {"$ref": "capability.json"}
+    },
+    "not_before": {"type": "string", "format": "date-time"},
+    "not_after": {"type": "string", "format": "date-time"},
+    "max_depth": {"type": "integer", "minimum": 0},
+    "depth_left": {"type": "integer", "minimum": 0},
+    "budget": {"type": "object", "additionalProperties": {"type": "string"}},
+    "require_approval": {"type": "array", "items": {"type": "string"}},
+    "parent": {"type": "string"},
+    "signature": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "meta": {"type": "object"}
+  }
+}

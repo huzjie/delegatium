@@ -1,0 +1,116 @@
+{
+  "name": "delegatium",
+  "title": "delegatium: Agent Identity Delegation-Chain Compiler (Signed Grants, Attenuation, Four-Value Verdicts, Hash-Chain Ledger)",
+  "title_zh": "Agent 身份委派链编译器：签发 / 衰减 / 四值裁决 / 哈希链账本",
+  "date": "2026-12-28",
+  "project_dir": "projects/delegatium",
+  "module": "delegatium",
+  "summary": "delegatium 把「这个智能体代表了谁、能代表到哪一步」从提示词里挪出来，编译成一条可验证、可衰减、可审计的委派链：principal → 签名凭证（能力子集 + 有效期 + 深度 + 预算）→ 请求 → 四值裁决 ALLOW/ASK/DENY/ERROR → 哈希链账本。核心不变式是「委派只能收紧不能放大」：能力 ⊆ 父、深度 ≤ 父−1、预算逐条 ≤ 父、有效期 ⊆ 父，签发期与验证期都查。零第三方依赖，123 条单测、24 个可跑示例、7 份策略预设、5 份 schema、25 条语料、25 篇 ADR、10 道门禁。",
+  "topics": [
+    "agent-identity",
+    "delegation-chain",
+    "capability-based-security",
+    "confused-deputy",
+    "signed-credentials",
+    "hash-chain-ledger",
+    "zero-dependency",
+    "python",
+    "authorization",
+    "policy-engine",
+    "prompt-injection",
+    "agent-security"
+  ],
+  "hotspot": "2026 年 Agent 的身份模型从「一个 API key」变成了一条委托链：人把权限授给规划 Agent，规划 Agent 再授给执行 Agent，执行 Agent 还可能再调别的服务。链越长越容易出事，而且出的是语义上的事而不是密码学的事——混淆代理、子凭证放大父凭证权限、父凭证过期子凭证还活着、敏感能力的人工批准被悄悄摘掉",
+  "positioning": "这不是又一个「JWT 库」。核心论点是：委派链的「只能收紧不能放大」必须被编译成三条可逐段检查的单调约束（能力 ⊆ 父、深度 ≤ 父−1、预算逐条 ≤ 父、有效期 ⊆ 父），而不是靠调用方自觉。配套四条：一是四值结论，ASK（等人工点头）与 ERROR（策略写坏了）都不能并进 DENY；二是策略是 JSON 数据、发现是事实，换策略不动检测代码，且规则加载期就拦拼错的条件键，避免「规则永远不命中」；三是匹配前先做段级通配（* 不跨段、** 跨段），不能拿 fnmatch 把安全方向放宽；四是哈希链账本 + 内容寻址对象库，读出即校验，让「当时判了什么」可复算。",
+  "stack": "纯 Python 3.9+ 零第三方依赖 / 10 层单向依赖（contract→caps→chain+policy→authorize+audit→runtime→report+web→cli，evals 旁路）/ 123 条单测 / 24 个可跑示例 / 25 条语料（3 文件）/ 7 份策略预设 / 5 份 JSON Schema / 25 篇 ADR / 12 篇 guides + 4 篇 recipes / Docker+K8s+Helm+systemd+nginx / 5 个 GitHub Actions / 10 道门禁 / 49 个 py 模块、全仓 184 个文件",
+  "capabilities": [
+    "⚖️ **四值裁决**：`allow / ask / deny / error`，合并律 `ERROR > DENY > ASK > ALLOW`；ASK 是「等一次人工点头」不是拒绝，ERROR 是「策略写坏了」不伪装成 DENY；`is_fail_closed(ask)` 为真（无人工批准时按阻断处理）",
+    "📐 **衰减四条单调约束**：能力 子 ⊆ 父（`caps.covers`）、深度 子 `max_depth` ≤ 父 `depth_left − 1`、预算逐条取 min、有效期窗口 ⊆ 父窗口；签发期与验证期都查",
+    "🧩 **两个写法都认的能力语法**：`read:fs:/work/**` 与 `fs:read:/work/**` 等价；三元组 (kind, target, constraints)，约束更严仍被覆盖、约束放松不再覆盖",
+    "🪄 **段级通配**：`*` 只吃一段、`**` 吃任意多段（含零段）—— 不用 fnmatch（它把 `*` 翻成 `.*` 会跨 `/`，安全方向被放宽）",
+    "🧪 **签发即拦截**：`issue_child` 遇到放大能力抛 `ScopeError`、有效期越界抛 `TimeError`、深度用尽抛 `CapabilityError`、预算越界自动夹到父额度",
+    "🔐 **签名覆盖整个 payload**：`canonical_json`（sort_keys + 紧凑分隔 + 不转义中文）后 HMAC-SHA256，改 meta 也验不过；keyring 支持轮换（验证时任一 key 可用）",
+    "🛡️ **链验证六关**：结构（链接/重放）→ 签名 → 能力 → 深度 → 预算 → 有效期（`now` 从参数注入，不读系统时钟，可回放）",
+    "🚦 **人工批准契约沿链传递**：父 `require_approval` 子必须原样继承，丢了 → `APPROVAL-DROPPED` deny；命中时结论是 ASK 不是 DENY",
+    "🔗 **哈希链账本**：`entry_hash = sha256(seq|ts|kind|subject|digest|verdict|prev_hash)`，GENESIS 64 个 0；改字段/删条目/断链全抓；append-only JSONL 崩溃安全",
+    "📦 **内容寻址对象库**：sha16 做 key，读出即校验，被篡改抛 `ObjectTampered`（绝不静默返回错数据）",
+    "🗂️ **声明式策略表**：规则是 JSON 数据，15 个条件键白名单、when 全 AND、priority 降序；拼错条件键在加载期直接 `PolicyError`（避免规则永不命中）",
+    "🚫 **默认 deny（fail-closed）**：没有任何规则命中 → deny —— 规则文件被截断/清空/漏写不会变成全放行",
+    "🎯 **每条 finding 都过一遍策略表**：规则按 `kind=scope/expiry/signature/budget/approval` 命中具体发现；早先只构造一次 `kind=request` 上下文导致所有 deny 规则永远不命中（结论对、路径错）",
+    "🔍 **混淆代理检测**：actor 不在链上 subject / leaf.subject ≠ actor / 角色反转（同一主体既 issuer 又 subject）三条可判定特征；链被多 actor 复用交给 Correlator 按 chain_digest 聚合",
+    "💸 **预算账本**：按 `chain_digest` 聚合已用额度（同一条链共享一份），只在 ALLOW 时扣减，负数消耗直接拒绝",
+    "🔗 **会话关联**：多次拒绝 / 多身份 / 多链 → 会话标记为可疑",
+    "🧰 **7 份策略预设**：standard / strict / audit-only（灰度第一步）/ ci-gate / research-sandbox / default / prod-lockdown",
+    "📊 **四格式报告 + 只读看板**：text / md / json / html（全字段 html.escape）；GET / 与 /healthz，任何 POST → 405",
+    "🛠️ **CLI 8 个子命令**：`check / issue / validate / simulate / doctor / report / serve / version`",
+    "✅ **123 条单测 + 25 条语料 + 24 个可跑示例 + 25 篇 ADR + 10 道门禁**：语料即回归，doctor 用 `pkgutil` 扫 `g_*.py` 注册（零组直接 ok=False）"
+  ],
+  "implementation_notes": [
+    "**衰减必须逐段可检查**：把「委派只能收紧」拆成四条单调约束（能力 ⊆ 父、深度 ≤ 父−1、预算逐条 ≤ 父、有效期 ⊆ 父），每条局部成立 ⇒ 整条链成立；验证器逐段查即可，不必做全局回溯搜索。",
+    "**签发期与验证期都查**：签发器只保证「我签的链不放大」，验证器保证「别人伪造/篡改的 JSON 也过不了」——攻击者可以直接构造凭证绕过签发器。",
+    "**两种能力写法都要认**：`read:fs:work` 与 `fs:read:work`，解析顺序是先看第一个冒号段是不是动词。只认一种写法是最常见的「配置写了但没生效」类 bug 来源。",
+    "**`*` 不跨段、`**` 跨段**：不能拿 fnmatch（它把 `*` 翻成 `.*` 会跨 `/`）—— `read:fs:work/*` 会意外覆盖 `read:fs:work/sub/a.csv`，属于安全方向放宽。纯通配特判必须在前导 `/` 比较之前。",
+    "**ASK 与 ERROR 都不能并进 DENY**：把 ERROR 并进 DENY，运维只看到「拒绝了一堆」，永远发现不了策略写坏了；把 ASK 压成 DENY，等于把审批流程从系统里删掉。默认 verdict 是 deny（fail-closed）。",
+    "**每个 finding 都要过一遍策略表**：规则按 `kind=scope` 命中「越权」那条 finding，而不是按笼统的 `kind=request`。只构造一次 `kind=request` 上下文会让所有 deny 规则永不命中、只剩默认 deny 兜底——结论看着对，其实是错的路径。",
+    "**拼错条件键必须报错**：规则 JSON 写 `signel_family` 时，若求值器「不认识就跳过」，这条规则会永远不命中——你以为策略生效了其实是个摆设。白名单外的键在加载期直接 PolicyError。",
+    "**签名不能覆盖自己**：payload = 除 signature 外全部字段（含 meta），canonical_json 固定 sort_keys + 紧凑分隔 + 不转义中文；否则同一对象两种键顺序两个摘要会把「同一凭证」判成「被改过」。",
+    "**时间从参数注入**：validator 与 authorize 都接受 `now`（ISO8601），不读系统时钟——可测试、可回放、审计时能复算「当时判了什么」。",
+    "**哈希链账本的边界**：改字段/删条目/断链全抓；但改首条（GENESIS 锚点）只断锚点、不解后续链接——整链可信需同时校验锚点来源（写进 ADR-0015）。",
+    "**内容寻址对象库读出即校验**：账本里存 digest、证据放对象库，sha16 做 key，读出时重新算 digest，被篡改抛 ObjectTampered，绝不静默返回错数据。",
+    "**语料即回归（抓到的真实问题）**：`A01`（actor 换了人）原本期望 deny 实际 allow——作用域只校验能力不看人；这条语料把「混淆代理」单独拆成独立检测模块，而不是硬塞进作用域判断。",
+    "**灰度上线**：audit-only 预设一条 `any: true → allow` 规则，全部放行只记录；跑几天看 deny/ask 分布再切 standard → strict。先审计后处置。"
+  ],
+  "verify": {
+    "tests": [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-q"
+    ],
+    "doctor": [
+      "-m",
+      "delegatium",
+      "doctor"
+    ],
+    "examples_dir": "examples",
+    "extra": [
+      [
+        "tools/check_deps.py"
+      ],
+      [
+        "tools/check_layers.py"
+      ],
+      [
+        "tools/check_presets.py"
+      ],
+      [
+        "tools/check_schema.py"
+      ],
+      [
+        "tools/check_corpus.py"
+      ],
+      [
+        "tools/check_docs.py"
+      ],
+      [
+        "tools/check_claims.py"
+      ],
+      [
+        "tools/check_pipeline.py"
+      ],
+      [
+        "tools/check_cli.py"
+      ],
+      [
+        "tools/healthcheck.py"
+      ],
+      [
+        "scripts/verify_all.py",
+        "--fast"
+      ]
+    ]
+  },
+  "commit_message": "feat: delegatium 1.0 —— Agent 身份委派链编译器（签发/衰减/四值裁决/哈希链账本）"
+}

@@ -1,0 +1,11 @@
+{
+  "tests": 123,
+  "presets": 7,
+  "schemas": 5,
+  "corpora": 3,
+  "examples": 24,
+  "adrs": 25,
+  "doctor_items": 36,
+  "doctor_groups": 7,
+  "py_modules": 49
+}
